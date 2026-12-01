@@ -1,15 +1,21 @@
 <template>
-  <div class="lines">
-    <div v-for="i in 8" :key="i" class="line" :style="{ left: `${(i - 1) * Math.round(100 / 8) + 10}%` }"></div>
-  </div>
+  <div class="grid-lines" aria-hidden="true"></div>
 </template>
 
 <style>
-.line {
-  position: fixed;
-  width: 1px;
-  height: calc(100vh - 2 * var(--padding));
-  top: var(--padding);
-  background-color: #313131;
+.grid-lines {
+  position: absolute;
+  inset: 0 var(--gutter);
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(to right, var(--hairline) 1px, transparent 1px);
+  background-size: calc(100% / 6) 100%;
+  border-right: 1px solid var(--hairline);
+}
+
+@media (min-width: 52rem) {
+  .grid-lines {
+    background-size: calc(100% / 12) 100%;
+  }
 }
 </style>
