@@ -3,10 +3,34 @@ const email = 'team@kanban.ee'
 const mailto = `mailto:${email}?subject=Hi%20there%20%F0%9F%91%8B`
 const year = new Date().getFullYear()
 
+const status = ref('')
+
+async function copy(auto = false) {
+  try {
+    await navigator.clipboard.writeText(email)
+    status.value = auto ? `No mail app opened. Copied ${email} instead.` : `Copied ${email}`
+  } catch {
+    status.value = `Copy failed. Our address is ${email}`
+  }
+}
+
+// no reliable API for mailto support: if nothing steals focus, assume no handler
+function onMailClick() {
+  let handled = false
+  const mark = () => (handled = true)
+  window.addEventListener('blur', mark, { once: true })
+  document.addEventListener('visibilitychange', mark, { once: true })
+  setTimeout(() => {
+    window.removeEventListener('blur', mark)
+    document.removeEventListener('visibilitychange', mark)
+    if (!handled) copy(true)
+  }, 1200)
+}
+
 const services = [
   {
     name: 'Consultation',
-    desc: 'Talk it through before building it. Scope, stack, and an honest list of what to skip.'
+    desc: "Talk it through before building. We'll help you scope & sequence the work, and reflect on what could be skipped."
   },
   {
     name: 'Technical review',
@@ -41,7 +65,7 @@ const services = [
         <scrambler />
         <div class="hero__foot">
           <p class="hero__lede">Great UX, serving people, keeping the web simple.</p>
-          <a :href="mailto" class="cta">
+          <a href="#contact" class="cta">
             Say hi
             <svg class="cta__arrow" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M1 8H14M9 3L14 8L9 13" fill="none" stroke="currentColor" stroke-width="2" />
@@ -61,10 +85,13 @@ const services = [
         </ol>
       </section>
 
-      <section class="contact reveal" style="--i: 3" aria-labelledby="contact">
-        <h2 id="contact" class="contact__title">Got something to build, break or review?</h2>
-        <a :href="mailto" class="contact__mail">{{ email }}</a>
-        <p class="contact__note">We read everything and reply like humans.</p>
+      <section id="contact" class="contact reveal" style="--i: 3" aria-labelledby="contact-title">
+        <h2 id="contact-title" class="contact__title">Got something to build, break or review?</h2>
+        <a :href="mailto" class="contact__mail" @click="onMailClick">{{ email }}</a>
+        <div class="contact__actions">
+          <button type="button" class="contact__copy" @click="copy()">Copy address</button>
+          <p class="contact__note" role="status">{{ status || 'We read everything and reply like humans.' }}</p>
+        </div>
       </section>
     </main>
 
