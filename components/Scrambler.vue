@@ -1,49 +1,49 @@
-<template>
-  <div :class="$style.container">
-    <div :class="$style.text" ref="container"></div>
-  </div>
-</template>
-
-<script>
+<script setup lang="ts">
 import TextScramble from '../scrambler'
 
 const phrases = ['Kanban', 'consultation', 'kanban;', 'technical review', '.kanban()', 'development']
 
-export default {
-  name: 'Scrambler',
-  async mounted () {
-    await this.$nextTick()
-    const fx = new TextScramble(this.$refs.container)
+const el = ref<HTMLElement | null>(null)
+let fx: TextScramble | null = null
+let timer: ReturnType<typeof setTimeout> | undefined
 
-    let counter = 0
-    const next = () => {
-      fx.setText(phrases[counter]).then(() => {
-        setTimeout(next, 800)
-      })
-      counter = (counter + 1) % phrases.length
-    }
+onMounted(() => {
+  if (!el.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    next()
+  const scramble = new TextScramble(el.value)
+  fx = scramble
+
+  let counter = 1
+  const next = async () => {
+    await scramble.setText(phrases[counter])
+    counter = (counter + 1) % phrases.length
+    timer = setTimeout(next, 1100)
   }
-}
+  timer = setTimeout(next, 1400)
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  fx?.destroy()
+})
 </script>
 
-<style module>
-.container {
-  height: 100%;
-  width: 100%;
-  justify-content: center;
-  align-items: center;
-  display: flex;
-  position: relative;
-  z-index: 2;
+<template>
+  <div ref="el" class="scrambler" aria-hidden="true">{{ phrases[0] }}</div>
+</template>
+
+<style>
+.scrambler {
+  height: 1.1em;
+  overflow: hidden;
+  font-size: clamp(1.75rem, 8.2vw, 7.25rem);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
-.text {
-  font-weight: 100;
-  font-size: 28px;
-  color: #fafafa;
-}
-:global(.dud) {
-  color: #757575;
+.scrambler .dud {
+  opacity: 0.4;
 }
 </style>

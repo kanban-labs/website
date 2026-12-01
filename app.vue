@@ -1,142 +1,103 @@
-<template>
-  <div id="app">
-    <grid-lines />
-    <scrambler />
+<script setup lang="ts">
+const email = 'team@kanban.ee'
+const mailto = `mailto:${email}?subject=Hi%20there%20%F0%9F%91%8B`
+const year = new Date().getFullYear()
 
-    <footer>
-      <a href="mailto:team@kanban.ee?subject=Hi%20there%20👋" class="contact-link">team@kanban</a>
+const status = ref('')
+
+async function copy(auto = false) {
+  try {
+    await navigator.clipboard.writeText(email)
+    status.value = auto ? `No mail app opened. Copied ${email} instead.` : `Copied ${email}`
+  } catch {
+    status.value = `Copy failed. Our address is ${email}`
+  }
+}
+
+// no reliable API for mailto support: if nothing steals focus, assume no handler
+function onMailClick() {
+  let handled = false
+  const mark = () => (handled = true)
+  window.addEventListener('blur', mark, { once: true })
+  document.addEventListener('visibilitychange', mark, { once: true })
+  setTimeout(() => {
+    window.removeEventListener('blur', mark)
+    document.removeEventListener('visibilitychange', mark)
+    if (!handled) copy(true)
+  }, 1200)
+}
+
+const services = [
+  {
+    name: 'Consultation',
+    desc: "Talk it through before building. We'll help you scope & sequence the work, and reflect on what could be skipped."
+  },
+  {
+    name: 'Technical review',
+    desc: 'We read your code and architecture, then tell you what is solid, what is fragile and what to fix first.'
+  },
+  {
+    name: 'Development',
+    desc: 'Fast, accessible, maintainable web apps, built by the same people you talked to.'
+  }
+]
+</script>
+
+<template>
+  <div class="page">
+    <grid-lines />
+
+    <header class="bar reveal" style="--i: 0">
+      <a href="/" class="brand" aria-label="Kanban Labs, home">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M0 0H44L64 20V64H20L0 44Z" fill="var(--signal)" />
+          <path d="M21 14V50M21 33L43 14M21 33L43 50" fill="none" stroke="var(--ink)" stroke-width="8" />
+        </svg>
+        Kanban Labs
+      </a>
+      <span class="bar__meta">Estonia</span>
+    </header>
+
+    <main>
+      <section class="hero reveal" style="--i: 1">
+        <h1 class="sr-only">Kanban Labs: consultation, technical review and development</h1>
+        <p class="hero__kicker">Small dev studio, Estonia</p>
+        <scrambler />
+        <div class="hero__foot">
+          <p class="hero__lede">Great UX, serving people, keeping the web simple.</p>
+          <a href="#contact" class="cta">
+            Say hi
+            <svg class="cta__arrow" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M1 8H14M9 3L14 8L9 13" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      <section class="section reveal" style="--i: 2" aria-labelledby="what">
+        <h2 id="what" class="section__title">What we do</h2>
+        <ol class="services">
+          <li v-for="(service, i) in services" :key="service.name" class="service">
+            <span class="service__num">{{ String(i + 1).padStart(2, '0') }}</span>
+            <h3 class="service__name">{{ service.name }}</h3>
+            <p class="service__desc">{{ service.desc }}</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="contact" class="contact reveal" style="--i: 3" aria-labelledby="contact-title">
+        <h2 id="contact-title" class="contact__title">Got something to build, break or review?</h2>
+        <a :href="mailto" class="contact__mail" @click="onMailClick">{{ email }}</a>
+        <div class="contact__actions">
+          <button type="button" class="contact__copy" @click="copy()">Copy address</button>
+          <p class="contact__note" role="status">{{ status || 'We read everything and reply like humans.' }}</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>&copy; {{ year }} Kanban Labs</span>
+      <span>Made by hand in Estonia</span>
     </footer>
   </div>
 </template>
-
-<style>
-:root {
-  --highlight: rgb(142, 197, 252);
-  --content: #fefefe;
-  --background: #222;
-  --padding: 2rem;
-  --font: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', Courier, monospace;
-}
-
-/* Handcraft reset */
-*,
-*::before,
-*::after {
-  box-sizing: inherit;
-}
-html {
-  box-sizing: border-box;
-}
-body,
-body * {
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  min-height: 100vh;
-  height: 100%;
-  background-color: var(--highlight);
-  background-image: linear-gradient(62deg, rgb(142, 197, 252) 0%, rgb(224, 195, 252) 100%);
-  padding: var(--padding);
-}
-
-body,
-button,
-input,
-textarea {
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-ol,
-ul {
-  list-style: none;
-}
-
-button {
-  display: block;
-  border: none;
-  background: none;
-  color: inherit;
-  font-size: inherit;
-}
-
-button[disabled],
-.cursor-disabled {
-  cursor: not-allowed;
-}
-label,
-button,
-.cursor-pointer {
-  cursor: pointer;
-}
-.break-all {
-  word-break: break-all;
-}
-.break-word {
-  word-break: break-word;
-}
-
-a {
-  color: inherit;
-}
-
-::placeholder {
-  color: var(--highlight);
-}
-::selection {
-  background-color: var(--highlight);
-  color: white;
-}
-
-@media screen and (max-width: 40rem) {
-  :root {
-    --padding: 1rem;
-  }
-}
-
-#app {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  position: relative;
-  height: calc(100vh - 2 * var(--padding));
-  width: 100%;
-  background-color: var(--background);
-  box-shadow: 0px 2px 6px rgba(45, 55, 72, 0.1), 0px 2px 4px rgba(45, 55, 72, 0.06);
-  /* TODO: Add light randomized animation? */
-  clip-path: polygon(0 0, 82% 0, 100% 20%, 100% 100%, 15% 100%, 0 80%);
-}
-
-footer {
-  position: absolute;
-  bottom: 35vh;
-  color: white;
-  font-family: var(--font);
-  text-align: center;
-  font-size: 1rem;
-}
-.contact-link {
-  position: relative;
-  display: inline-block;
-  padding: 1.5rem;
-  transition: transform cubic-bezier(0.075, 0.82, 0.165, 1) 0.2s;
-  transform: scale(1);
-  cursor: pointer;
-  z-index: 3;
-  letter-spacing: 2.6px;
-  text-decoration: none;
-}
-.contact-link:hover {
-  transform: scale(1.0825);
-}
-
-@media screen and (max-width: 40rem) {
-  html {
-    font-size: 0.8rem;
-  }
-}
-</style>

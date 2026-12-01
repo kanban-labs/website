@@ -6,24 +6,25 @@ interface Queue {
   char?: string
 }
 
+const escapeHtml = (c: string) => (c === '<' ? '&lt;' : c === '>' ? '&gt;' : c)
+
 export default class TextScramble {
   el: HTMLElement
-  chars: string
-  resolve: any
-  queue: Queue[]
-  frame: number
-  frameRequest: any
+  chars = '!<>-_\\/[]{}=+*^?#________'
+  resolve: () => void = () => {}
+  queue: Queue[] = []
+  frame = 0
+  frameRequest = 0
 
   constructor (el: HTMLElement) {
     this.el = el
-    this.chars = '!<>-_\\/[]{}—=+*^?#________'
     this.update = this.update.bind(this)
   }
 
-  setText (newText: string) {
-    const oldText = this.el.innerText
+  setText (newText: string): Promise<void> {
+    const oldText = this.el.textContent || ''
     const length = Math.max(oldText.length, newText.length)
-    const promise = new Promise(resolve => (this.resolve = resolve))
+    const promise = new Promise<void>(resolve => (this.resolve = resolve))
 
     this.queue = []
     for (let i = 0; i < length; i++) {
@@ -45,19 +46,18 @@ export default class TextScramble {
     let complete = 0
 
     for (let i = 0, n = this.queue.length; i < n; i++) {
-      let { from, to, start, end, char } = this.queue[i]
+      const item = this.queue[i]
 
-      if (this.frame >= end) {
+      if (this.frame >= item.end) {
         complete++
-        output += to
-      } else if (this.frame >= start) {
-        if (!char || Math.random() < 0.28) {
-          char = this.randomChar()
-          this.queue[i].char = char
+        output += escapeHtml(item.to)
+      } else if (this.frame >= item.start) {
+        if (!item.char || Math.random() < 0.28) {
+          item.char = this.randomChar()
         }
-        output += `<span class='dud'>${char}</span>`
+        output += `<span class="dud">${escapeHtml(item.char)}</span>`
       } else {
-        output += from
+        output += escapeHtml(item.from)
       }
     }
     this.el.innerHTML = output
@@ -71,5 +71,9 @@ export default class TextScramble {
 
   randomChar () {
     return this.chars[Math.floor(Math.random() * this.chars.length)]
+  }
+
+  destroy () {
+    cancelAnimationFrame(this.frameRequest)
   }
 }
