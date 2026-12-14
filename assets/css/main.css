@@ -209,13 +209,12 @@ a {
 }
 .service {
   display: grid;
-  grid-template-columns: 3rem 1fr;
-  gap: 0.5rem 1rem;
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
   padding-block: clamp(1.25rem, 3vw, 2rem);
   border-bottom: var(--rule);
 }
 .service__num {
-  padding-top: 0.5em;
   color: var(--muted);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
@@ -228,7 +227,6 @@ a {
   letter-spacing: -0.02em;
 }
 .service__desc {
-  grid-column: 2;
   max-width: 52ch;
   color: var(--muted);
 }
@@ -236,10 +234,8 @@ a {
 @media (min-width: 52rem) {
   .service {
     grid-template-columns: 4rem minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
     align-items: baseline;
-  }
-  .service__desc {
-    grid-column: auto;
   }
 }
 

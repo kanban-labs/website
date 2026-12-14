@@ -30,7 +30,7 @@ function onMailClick() {
 const services = [
   {
     name: 'Consultation',
-    desc: "Talk it through before building. We'll help you scope & sequence the work, and reflect on what could be skipped."
+    desc: "Let's talk it through before building. We'll help you scope & sequence the work, and reflect on what could be skipped."
   },
   {
     name: 'Technical review',
@@ -38,7 +38,7 @@ const services = [
   },
   {
     name: 'Development',
-    desc: 'Fast, accessible, maintainable web apps, built by the same people you talked to.'
+    desc: 'Fast, accessible, maintainable web apps, built by folks with a proven track record.'
   }
 ]
 </script>
@@ -64,7 +64,7 @@ const services = [
         <p class="hero__kicker">Small dev studio, Estonia</p>
         <scrambler />
         <div class="hero__foot">
-          <p class="hero__lede">Great UX, serving people, keeping the web simple.</p>
+          <p class="hero__lede">We stand for great UX, serving people &amp; keeping the web simple.</p>
           <a href="#contact" class="cta">
             Say hi
             <svg class="cta__arrow" viewBox="0 0 16 16" aria-hidden="true">
@@ -90,7 +90,7 @@ const services = [
         <a :href="mailto" class="contact__mail" @click="onMailClick">{{ email }}</a>
         <div class="contact__actions">
           <button type="button" class="contact__copy" @click="copy()">Copy address</button>
-          <p class="contact__note" role="status">{{ status || 'We read everything and reply like humans.' }}</p>
+          <p class="contact__note" role="status">{{ status || 'We read and reply to you all, both big and small.' }}</p>
         </div>
       </section>
     </main>
